@@ -1,18 +1,55 @@
-
 version: 2
 
 sources:
-    - name: RAW
-      database: nodal-album-484811-b6
-      schema: gz_raw_data
-      loader: bigquery
-      tables:
-          - name: product
-            identifier: raw_gz_product
-            description: "table relative aux produits"
-          - name: sales
-            identifier: raw_gz_sales
-            description: "table relative aux ventes"
-          - name: ship
-            identifier: raw_gz_ship
-            description: "table relative à la livraison" 
+  - name: RAW
+    database: nodal-album-484811-b6
+    schema: gz_raw_data
+    loader: bigquery
+    tables:
+      - name: product
+        identifier: raw_gz_product
+        description: "table relative aux produits"
+        columns:
+          - name: products_id
+            description: donne l'identifiant de chacun des produits
+            tests: 
+               - unique
+               - not_null 
+          - name: purchSE_PRICE
+            description: donne le prix d'achat du produit pour l'entreprise
+            tests:
+               - not_null
+
+      - name: sales 
+        identifier: raw_gz_sales
+        description: "table relative aux ventes"
+        tests:
+         - unique:
+              column_name: "(orders_id || '-' || pdt_id)" 
+        columns:
+          - name: date_date 
+            description: donne la date de la vente d'un produit
+          - name: orders_id 
+            description: donne l'identifiant de la vente
+          - name: pdt_id
+            description: donne l'identifiant de chacun des produits
+          - name: revenue 
+            description: donne le revenu généré par chaque produit
+          - name: quantity 
+            description: donne le nombre de fois ou le produit a été vendu
+
+      - name: ship
+        identifier: raw_gz_ship
+        description: "table relative à la livraison"
+        columns:
+          - name: orders_id
+            description: donne l'identifiant de la commande
+            tests: 
+              - unique
+              - not_null
+          - name: shipping_fee 
+            description: le coût que paiera l'acheteur pour la livraison
+          - name: log_cost
+            description: donne le prix de logistique
+          - name: ship_cost 
+            description: ce que paiera le livreur pour la livraison
